@@ -34,6 +34,14 @@ Copilot Harness reads all of it read-only. There is no proxy or server. Only num
 | [Sessions](#sessions) | Chat sessions, debug logs, the trace database and Copilot CLI sessions in one list, with turns, models, tokens and credits |
 | [Repositories](#repositories) | Customizations by kind, sessions and credits of the last 7 days, last session |
 | [Credits](#credits) | Local credit figures against the quota GitHub reports, and the unexplained remainder |
+| [Usage history](#usage-history) | AI credits per day, month and project, and which Copilot plan the work would have fitted |
+| [Worktrees](#worktrees) | The git worktrees of a repository with the Copilot sessions that ran in each, with stale tags, remove and prune |
+| [MCP servers](#mcp-servers) | The servers of `.vscode/mcp.json`, the VS Code user `mcp.json` and the Copilot CLI config, a switch for each CLI server, add and copy between the files |
+| [Permissions](#permissions) | The Copilot CLI's permission mode, trusted folders, URL rules and approved tools, and VS Code's chat auto-approve settings |
+| [Sync instructions](#sync-instructions) | Keep `copilot-instructions.md`, `AGENTS.md` and `CLAUDE.md` aligned, with compare and a backup before every overwrite |
+| [Scaffold Repo Harness](#scaffold-repo-harness) | Starter `copilot-instructions.md`, `AGENTS.md`, instructions files and a hooks file for a repository, only what is missing |
+| [Fix harness](#fix-harness) | Repairs old `.chatmode.md` files, files in the wrong folder, a hook file Copilot does not read and frontmatter that does not parse, in every repository |
+| [Share](#share) | Exports skills, agents, prompts, instructions, hooks and MCP servers as one bundle, and imports a bundle into a repository, `~/.copilot` or the VS Code user folder |
 | [BYOK models](#byok-models-in-copilot-chat) | Your providers and models in the Copilot Chat model picker, five API modes, keys in VS Code's secret storage |
 | [PAYG models page](#payg-models-page) | Everything Manage BYOK Models does, as a page |
 | [Plugin Hunter](#plugin-hunter) | Copilot proposes a plugin from your skills and agents and creates it in a marketplace you own |
@@ -92,6 +100,76 @@ The **Repositories** tab and region list every repository with its customization
 
 The Credits card sets the credit figures from your local session data, per source, against the quota used. The quota is read from GitHub with your signed-in GitHub session when you press the button, and no token is stored. You can also type it in. Every figure names its source, and the remainder no local data explains is shown on its own.
 
+## Usage history
+
+The **Usage history** page, in the Tools rows of the nav, shows the AI credits your sessions used per day, per month and per project over 30 days, 90 days or 12 months, with a project filter. A session counts once, with the best credit figure of its sources, on the day it ended. Pay as you go prices a credit at $0.01.
+
+- **Plan advice:** the page adds up what the same months would have cost on pay as you go and on Copilot Pro, Pro+ and Max (price plus $0.01 for each credit beyond the allowance) and names the cheapest. Months before your first use are left out.
+- **Your plan:** the monthly chart draws the allowance of the plan the Credits card detected, or the one you picked on the cost card.
+- **Left out:** sessions without a credit figure, such as cloud agent runs or sessions from before debug logging was on, are counted apart.
+
+## Worktrees
+
+The **Worktrees** page, in the Tools rows of the nav, lists the git worktrees of a repository from the nav: branch, changed files, upstream, and the Copilot sessions whose working folder is that worktree.
+
+- **Stale:** a worktree is tagged when git reports it prunable, when its branch's upstream is gone, or when no Copilot session ran in it for the days you choose.
+- **Remove and Prune:** each asks on a card naming what git will do first. Remove runs `git worktree remove` without `--force`, so git refuses a worktree with changes or a lock.
+
+## MCP servers
+
+The **MCP servers** page, in the Tools rows of the nav, lists the servers of three files: `.vscode/mcp.json` of each repository the nav lists, the `mcp.json` of your VS Code user folder and the Copilot CLI's `~/.copilot/mcp-config.json`. It shows a server's name, transport and command line or URL, never an env value or a header.
+
+- **Switch:** each Copilot CLI server has an On/Off switch. Off lists the server in `disabledMcpServers` of `~/.copilot/settings.json`, the key the CLI itself writes, and it applies to the next CLI session. It applies at once, with no Save step. VS Code keeps its own on/off state outside these files, so its servers have no switch here.
+- **Add:** a name plus a command with arguments, or a URL, written in the shape of the file you pick (`servers` with `stdio` for VS Code, `mcpServers` with `local` and `tools` for the CLI). A card names the file first.
+- **Copy:** copies one server to another file, converting its shape. A server that needs a VS Code `${input:...}` cannot go to the CLI; between VS Code files the input it names goes along. The card says that an env value or header is copied too.
+- **Safe:** every edit changes only its own keys; other keys and comments stay. A file that is not valid JSON is left as it is.
+
+## Permissions
+
+The **Permissions** page, in the Tools rows of the nav, edits what Copilot asks about, in two places. Every change asks on a card that names the file and the key first.
+
+- **Copilot CLI modes:** `defaultPermissionMode` (manual, assisted, allow-all) and `defaultMode` (interactive, plan, autopilot) in `~/.copilot/settings.json`. They apply to interactive sessions; `-p`, `--server` and `--acp` runs need the `--allow-all-tools` and `--autopilot` flags.
+- **Trusted folders:** `trustedFolders` in `~/.copilot/config.json`, with its comment header kept.
+- **URL rules:** `allowedUrls` and `deniedUrls` in `~/.copilot/settings.json`.
+- **Approved tools by folder:** the file writes, commands (`git:*` covers git and every verb after it) and MCP tools that `~/.copilot/permissions-config.json` approves per folder. The CLI has no deny list for tools in any file, so there is none on the page.
+- **VS Code chat:** `chat.tools.global.autoApprove`, `chat.tools.terminal.enableAutoApprove` and the rule maps `chat.tools.terminal.autoApprove`, `chat.tools.edits.autoApprove` and `chat.tools.urls.autoApprove` of your user settings. A rule can be added, flipped between approve and ask first, and removed; a rule with match options is shown and removed, never rewritten.
+
+## Sync instructions
+
+The **Sync instructions** page, in the Tools rows of the nav, keeps the instruction files of one scope aligned. Pick a scope (Global or a repository) and a source file; the other files receive its text. Nothing is written until you confirm.
+
+- **Files:** for a repository, `.github/copilot-instructions.md`, `AGENTS.md` and `CLAUDE.md`. For Global, `~/.copilot/copilot-instructions.md`, `~/.codex/AGENTS.md`, `~/.agents/AGENTS.md`, `~/.gemini/GEMINI.md` and `~/.claude/CLAUDE.md`.
+- **Source:** the first file that exists, unless you choose another. Each other file shows as in sync, differs or missing; a missing file is created.
+- **Compare:** opens a file and what Sync would write side by side.
+- **Sync:** a card names every file to create or overwrite. The files it overwrites are copied to the extension's storage first, and the source is never changed.
+- **Left alone:** path-scoped `*.instructions.md` files keep their own `applyTo`, so they are counted and never written. `@imports` in the source are not followed by the other tools, so the page tags how many there are.
+
+## Scaffold Repo Harness
+
+Scaffold Repo Harness is a command plus a button, not a page of its own. **Scaffold repo...** on the Sync instructions page, or the command **Copilot Harness: Scaffold Repo Harness...**, writes the starter Copilot files of a repository. Fill in a summary, areas as `name=globs` lines and rules, press **Preview** to see what would be created or skipped, then **Create**.
+
+- **Files:** `.github/copilot-instructions.md`, `AGENTS.md`, one `.github/instructions/<area>.instructions.md` per area with its `applyTo` (a starter file when there is no area) and an empty `.github/hooks/hooks.json`.
+- **Safe:** only missing files are written. An existing file is never touched.
+
+## Fix harness
+
+The **Fix harness** page, in the Tools rows of the nav, reads every repository in the nav, not only the open workspace, and lists what Copilot will not pick up as it stands. Nothing changes until you press a repository's **Fix** button and confirm the card, which names every file and every change.
+
+- **Old chat modes:** a `.chatmode.md` file in `.github/chatmodes` (or in `.github/agents`) moves to `.github/agents/<name>.agent.md`. The content stays.
+- **Wrong folder:** a `.prompt.md` or `.instructions.md` file in `.github/agents`, an `.agent.md` or `.instructions.md` file in `.github/prompts`, and the other combinations, move to the folder of their kind.
+- **Hook file:** `.github/hooks.json` is not a location Copilot reads; the file moves to `.github/hooks/hooks.json`.
+- **Frontmatter:** a block that is not closed gets its closing `---`, and a plain value with a colon followed by a space (`description: Use when: ...`) is quoted. A SKILL.md without a `name` gets its folder name. A file the page cannot repair safely is listed with the reason and left as it is.
+- **Safe:** a move never overwrites a file that exists; the row says so instead. Each original is copied to the extension's storage before it changes, and the page names the folder.
+
+## Share
+
+The **Share** page, in the Tools rows of the nav, exports harness files as one zip bundle and imports a bundle someone shared.
+
+- **Export:** pick skills, agents, prompts, instructions (`*.instructions.md`, `copilot-instructions.md`, `AGENTS.md`), hook files and MCP servers from Global or any repository, filter by name, and press Preview. The preview lists every file in the bundle and names the keys that look like secrets, without their values. Save writes the bundle where you choose. Items from plugins are not offered.
+- **Format:** every file keeps its native format (`skills/<name>/SKILL.md`, `agents/<name>.agent.md`, `hooks/<name>/hooks.json` with the scripts it runs from `.github/hooks/`, `mcp/<name>.json`), next to a `manifest.json`, so a bundle also unpacks by hand.
+- **Import:** open a bundle, tick the entries, pick a repository, `~/.copilot` or the VS Code user folder, and review. The page lists each file it would write. Entries that already exist are skipped, or replaced with **Replace**, which copies them to the extension's storage first. An MCP server is merged into the target file and the other servers and comments stay. Hook scripts are repointed when the target is not a repository.
+- **Checks:** a bundle is read with the checks of its kind (a skill needs a SKILL.md with a description, an agent a frontmatter block, a hook a `hooks` object, a server a url or a command) and a path that leaves its folder is refused. A target that has no place for a kind, such as prompt files in `~/.copilot`, says so.
+
 ## BYOK models in Copilot Chat
 
 ![The Manage BYOK Models menu listing providers with their API modes and the models of each](docs/images/byok.png)
@@ -105,6 +183,29 @@ Copilot Harness registers as a language model provider, so your models appear in
 - **Retries:** on 429, 500, 502, 503 and 504, with an optional delay between requests.
 
 Run **Manage BYOK Models** from the Command Palette for the menu.
+
+## Local models
+
+Copilot Chat can use models that run on your own machine. A provider whose base URL points at this machine (`localhost`, `127.0.0.1`, `[::1]` or `0.0.0.0`) needs no API key: no key prompt appears, no `Authorization` header is sent, and the connection check, the model list, chat and commit messages all work without one. A key you do store for such a provider is still sent. Remote providers keep asking for theirs.
+
+| Server | Base URL | API mode |
+| --- | --- | --- |
+| LM Studio | `http://localhost:1234/v1` | `openai` |
+| Ollama | `http://localhost:11434` | `ollama` (native API) |
+| Ollama, OpenAI-compatible | `http://localhost:11434/v1` | `openai` |
+| Other OpenAI-compatible servers (llama.cpp, vLLM, LocalAI) | the server's `/v1` URL | `openai` |
+
+**Set Up a Local Model** is a wizard in the Command Palette, and in the **Manage BYOK Models** menu under Actions:
+
+1. Pick LM Studio, Ollama or another OpenAI-compatible server.
+2. Confirm or change the base URL.
+3. Confirm or change the provider ID (`lmstudio`, `ollama` or `local`). An existing provider with that ID only gets the new models.
+4. The wizard contacts the server. If it is not running, you can change the URL or save the provider anyway and add models later.
+5. Pick models from the server's live list (or type an ID), then set the context length (default 32768), the output limit (default 8192) and vision.
+
+The provider is saved with no key, and its models appear in the Copilot Chat model picker. Start the server first and load a model that supports tool calling, because Copilot agent mode sends tools with every request.
+
+**Context size.** A local server decides how much context a model gets. Ollama's default depends on your GPU memory (4096 tokens on an 8 GB GPU), which is too small for agent mode. When you pick Ollama in the wizard, Copilot Harness uses the native API and sends the context length you chose as `num_ctx` with every request, stored as `"extra": {"options": {"num_ctx": 32768}}` on the model. A larger context needs more memory, so lower it if the model fails to load. With the OpenAI-compatible API (LM Studio, or Ollama under `/v1`) the request cannot set the context, so set it where the model is loaded: the context length in LM Studio's model load settings, or `OLLAMA_CONTEXT_LENGTH` for Ollama. Keep the context length of the Copilot Harness model equal to that value, because it drives the token meter.
 
 ## PAYG models page
 

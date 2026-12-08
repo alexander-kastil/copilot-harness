@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { CancellationToken, LanguageModelChatInformation } from 'vscode';
 
 import type { HFApiMode, HFModelItem, HFModelsResponse } from '../shared/byok-types';
+import { isLocalBaseUrl } from '../shared/byok-models';
 import {
   createReasoningEffortConfigurationSchema,
   type ModelPickerChatInformation,
@@ -60,8 +61,13 @@ export async function prepareLanguageModelChatInformation(
         } satisfies ModelPickerChatInformation;
       });
   } else {
-    const apiKey = await ensureApiKey(options.silent, secrets);
-    if (!apiKey) {
+    const config = vscode.workspace.getConfiguration();
+    const BASE_URL = config.get<string>('copilotHarness.byok.baseUrl', '');
+    const local = isLocalBaseUrl(BASE_URL);
+    const apiKey = local
+      ? ((await secrets.get('copilotHarness.byok.apiKey')) ?? '')
+      : await ensureApiKey(options.silent, secrets);
+    if (!apiKey && !local) {
       if (options.silent) {
         return [];
       } else {
@@ -69,12 +75,10 @@ export async function prepareLanguageModelChatInformation(
       }
     }
 
-    const config = vscode.workspace.getConfiguration();
-    const BASE_URL = config.get<string>('copilotHarness.byok.baseUrl', '');
     if (!BASE_URL || !BASE_URL.startsWith('http')) {
       throw new Error(`Invalid base URL configuration.`);
     }
-    const { models } = await fetchModels(BASE_URL, apiKey);
+    const { models } = await fetchModels(BASE_URL, apiKey ?? '');
 
     infos = models.flatMap((m) => {
       const providers = m?.providers ?? [];
@@ -155,7 +159,7 @@ export async function fetchModels(
 
   const modelsList = (async () => {
     const baseHeaders: Record<string, string> = {
-      Authorization: `Bearer ${apiKey}`,
+      ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
       'User-Agent': VersionManager.getUserAgent(),
     };
     const headers = customHeaders ? { ...baseHeaders, ...customHeaders } : baseHeaders;

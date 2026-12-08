@@ -7,12 +7,32 @@ import { AnthropicApi } from '../anthropic/anthropic-api';
 import { OllamaApi } from '../ollama/ollama-api';
 import { normalizeUserModels } from '../utils';
 import { logger } from '../logger';
+import { adoptSettingKey } from '../provider-keys';
+import { aiCommitKeyFor } from './migrate-ai-commit';
 import type { HFModelItem } from '../../shared/byok-types';
+import { isLocalBaseUrl } from '../../shared/byok-models';
+
+export class NoCommitModelError extends Error {}
+
+/** Shows a generation error; the not configured case offers the wizard that fixes it. */
+export function showCommitError(prefix: string, error: unknown): void {
+  const message = error instanceof Error ? error.message : String(error);
+  if (error instanceof NoCommitModelError) {
+    const action = 'Configure commit model';
+    void vscode.window.showErrorMessage(`${prefix}${message}`, action).then((choice) => {
+      if (choice === action) void vscode.commands.executeCommand('copilotHarness.byok.configureCommitModel');
+    });
+    return;
+  }
+  void vscode.window.showErrorMessage(`${prefix}${message}`);
+}
 
 export async function ensureApiKey(secrets: vscode.SecretStorage, provider: string): Promise<string | undefined> {
   let apiKey: string | undefined;
   if (provider && provider.trim() !== '') {
-    apiKey = await secrets.get(`copilotHarness.byok.apiKey.${provider.trim().toLowerCase()}`);
+    apiKey =
+      (await secrets.get(`copilotHarness.byok.apiKey.${provider.trim().toLowerCase()}`)) ??
+      (await adoptSettingKey(secrets, provider));
   }
   return apiKey ?? (await secrets.get('copilotHarness.byok.apiKey'));
 }
@@ -30,16 +50,21 @@ export async function runCommitModel(
   const userModels = normalizeUserModels(config.get<unknown>('copilotHarness.byok.models', []));
   const commitModels = userModels.filter((model: HFModelItem) => model.useForCommitGeneration === true);
   if (commitModels.length === 0) {
-    throw new Error(
+    throw new NoCommitModelError(
       "No models configured for commit message generation. Set 'useForCommitGeneration' to true for at least one model.",
     );
   }
   const selected = commitModels[0];
   const modelId = selected.id;
   logger.info(`${label}.start`, { modelId });
-  const apiKey = await ensureApiKey(secrets, selected.owned_by);
-  if (!apiKey) throw new Error('Copilot Harness API key not found');
   const baseUrl = selected.baseUrl || config.get<string>('copilotHarness.byok.baseUrl', '');
+  let apiKey = await ensureApiKey(secrets, selected.owned_by);
+  if (!apiKey && selected.owned_by.trim()) {
+    apiKey = aiCommitKeyFor(selected.owned_by, baseUrl);
+    if (apiKey) await secrets.store(`copilotHarness.byok.apiKey.${selected.owned_by.trim().toLowerCase()}`, apiKey);
+  }
+  if (!apiKey && isLocalBaseUrl(baseUrl)) apiKey = '';
+  if (apiKey === undefined || (!apiKey && !isLocalBaseUrl(baseUrl))) throw new Error('Copilot Harness API key not found');
   if (!baseUrl || !baseUrl.startsWith('http')) throw new Error(`Invalid base URL configuration.`);
 
   const apiMode = selected.apiMode ?? 'openai';

@@ -209,15 +209,16 @@ export abstract class CommonApi<TMessage, TRequestBody> {
       'User-Agent': VersionManager.getUserAgent(),
     };
 
+    // An empty key (a local server such as LM Studio) sends no key header at all.
     if (apiMode === 'anthropic') {
-      headers['x-api-key'] = apiKey;
+      if (apiKey) headers['x-api-key'] = apiKey;
       headers['anthropic-version'] = '2023-06-01';
-    } else if (apiMode === 'ollama' && apiKey !== 'ollama') {
-      headers['Authorization'] = `Bearer ${apiKey}`;
+    } else if (apiMode === 'ollama') {
+      if (apiKey && apiKey !== 'ollama') headers['Authorization'] = `Bearer ${apiKey}`;
     } else if (apiMode === 'gemini') {
-      headers['x-goog-api-key'] = apiKey;
+      if (apiKey) headers['x-goog-api-key'] = apiKey;
       headers['Accept'] = 'text/event-stream';
-    } else {
+    } else if (apiKey) {
       headers['Authorization'] = `Bearer ${apiKey}`;
     }
 

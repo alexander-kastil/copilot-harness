@@ -1,0 +1,5 @@
+{
+  // user settings
+  "theme": "auto",
+  "disabledMcpServers": ["microsoft-learn"]
+}

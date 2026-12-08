@@ -30,8 +30,8 @@
 
 **Problem:** Eight Foundation issues for one extension, at most three agents, every feature touching the same message union, card list, activation function and stylesheet.
 **Solution:** Before each wave the main thread wrote the contract as code (`src/shared/session-model.ts`, `src/readers/paths.ts`, `src/readers/scan-index.ts`; then `src/readers/all-sessions.ts`, `src/session-service.ts`, `HarnessPanel.onMessage`), plus a rules file per wave naming the shared files as additive-only with a re-read before each edit; the card registry takes one import line and one entry line per feature. Three named agents kept their context across waves through SendMessage.
-**Evidence:** All eight issues and the overview page landed with no lost edit in the shared files; the suite grew to 65 of 65 passing.
-**Reuse:** Phases #3 to #5 of this plan.
+**Evidence:** All eight issues and the overview page landed with no lost edit in the shared files; the suite grew to 65 of 65 passing. On 2026-12-08 it held with the contract only as names and file ownership in the briefs, no registry on disk, four builders plus a peer session's BYOK work in one checkout, and the Edit tool as the only writer of the shared files: eight Claude Harness ports, all eight activation lines and seven page ids landed, 203 of 203.
+**Reuse:** Phases #3 to #5 of this plan, and any parallel port of Claude Harness features.
 **Replaces:** none
 
 ## The isolated VS Code still reads the real %APPDATA%
@@ -100,8 +100,8 @@
 
 ## Hung agent calls with no process behind them
 
-**Pattern:** Three times an agent's Bash call (an `npm test` to a log, a launch with `sleep 20` and `place-window.ps1`, a `Read` of an image) stayed pending 6 to 22 minutes with no process running and no output file growing.
-**Rule:** When the probe shows a pending call and a process check finds nothing behind it, `TaskStop` the agent and `SendMessage` it to resume with what it was doing and to run launches in the background or under a timeout; never wait for a second tick.
+**Pattern:** Three times an agent's Bash call (an `npm test` to a log, a launch with `sleep 20` and `place-window.ps1`, a `Read` of an image) stayed pending 6 to 22 minutes with no process running and no output file growing. A fourth time three teammates' `npm test` calls hung at once and the coordinator waited three ticks, because the report skill called two unchanged ticks no diagnosis; "run it again" then finished all three within four minutes.
+**Rule:** When the probe shows a pending call and a process check finds nothing behind it, `TaskStop` the agent and `SendMessage` it to resume with what it was doing and to run launches in the background or under a timeout; never wait for a second tick. The report skill now says the same, so the rule holds without this file.
 **Replaces:** none
 
 ## The owner's own request beats the handover hold
@@ -134,4 +134,25 @@
 
 **Pattern:** Every Agent brief got "Write temp files only under C:/Users/ALEXAN~1/AppData/Local/Temp/claude/<cwd slug>/<id>/scratchpad/...", built by agentic-orchestration's `scratchpadDir` from `TEMP`; the real scratchpad is under `CLAUDE_CODE_TMPDIR` (`D:\claude-scratch\claude\<hash>\<id>\scratchpad`). learn-changelog and @classmkt each wrote to D: against the brief, following the owner's never-C: rule.
 **Rule:** Until the mod reads `CLAUDE_CODE_TMPDIR`, briefs name a D: scratch folder themselves and delegates follow the never-C: rule over the boundary line.
+**Status:** resolved by 2026-12-08: the boundary line names `D:/claude-scratch/claude/<cwd slug>/<session id>/scratchpad/<agent>/`.
+**Replaces:** none
+
+## Solution: local models came from one gap, found by a lookup before the brief
+
+**Problem:** "could we update the extension to allow copilot to also use local models?" (the owner runs LM Studio).
+**Solution:** A read-only lookup before any brief showed the `openai` API mode already speaks LM Studio's OpenAI-compatible API (`/chat/completions`, `/models`); the one gap was the API key every request and the connection check demanded. The specialist's brief became "keyless for a local base URL" instead of a new provider, and the wizard ("Set Up a Local Model") and Ollama's `num_ctx` followed as the owner's next asks.
+**Evidence:** `npm test` 159/159 after the keyless change, 203/203 after the wizard; a live run of the extension's request code against Ollama with `qwen3-coder:30b` listed the model, chatted and returned a tool call with no Authorization header, and `/api/ps` showed context 32768.
+**Reuse:** Any "support server X" request in `src/byok/`: check whether an existing API mode already fits X's wire format before briefing a new provider. Local setup facts (Ollama on D:, context size, measured speeds) live in github-copilot:gh-copilot-byok-vscode, leaf `local-models.md`.
+**Replaces:** none
+
+## `lms ls` is not a read-only command
+
+**Pattern:** A brief called `lms ls` and `lms ps` read-only; `lms ls` printed "Starting local model service..." and may have started LM Studio's background service.
+**Rule:** A read-only LM Studio inventory lists `%USERPROFILE%\.lmstudio\models` (and asks `GET http://localhost:1234/v1/models`) instead of running the `lms` CLI.
+**Replaces:** none
+
+## A delegate's summary of the reference became the brief's feature list
+
+**Pattern:** The gap analysis said Claude Harness's worktrees feature "can create or remove one and open the CLI there"; the build brief repeated that as "as the reference does", next to "the reference is the closed set". The builder followed the explicit list, built Create and Open CLI, and reported "not in the reference; added because the brief asked". `src/worktrees.ts` in claude-harness offers list, Remove and Prune only, so a removal pass followed.
+**Rule:** In a port brief, the feature list comes from the reference file (its header comment, its operations union), grepped before the brief is written; a delegate's capability summary is a pointer to the file, never the list. The agentic-orchestration `delegate` leaf `contracts` carries the same rule.
 **Replaces:** none

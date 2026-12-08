@@ -9,6 +9,7 @@ import {
   parseHeadersJson,
   parseModelId,
   planOaiImport,
+  isLocalBaseUrl,
   providerSecretName,
 } from '../../src/shared/byok-models';
 import type { HFModelItem } from '../../src/shared/byok-types';
@@ -94,4 +95,14 @@ test('config file parsing requires a models array', () => {
     assert.equal(ok.value.commitLanguage, 'English');
     assert.deepEqual(ok.value.providerKeys, {});
   }
+});
+
+test('isLocalBaseUrl accepts only this machine', () => {
+  assert.equal(isLocalBaseUrl('http://localhost:1234/v1'), true);
+  assert.equal(isLocalBaseUrl('http://127.0.0.1:1234/v1'), true);
+  assert.equal(isLocalBaseUrl('http://[::1]:1234/v1'), true);
+  assert.equal(isLocalBaseUrl('https://api.openai.com/v1'), false);
+  assert.equal(isLocalBaseUrl('http://localhost.example.com/v1'), false);
+  assert.equal(isLocalBaseUrl('not a url'), false);
+  assert.equal(isLocalBaseUrl(''), false);
 });

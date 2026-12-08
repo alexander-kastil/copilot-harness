@@ -131,6 +131,9 @@ export class OllamaApi extends CommonApi<OllamaMessage, OllamaRequestBody> {
         if (value !== undefined) {
           if (key === 'tools' && Array.isArray(value) && rb.tools) {
             rb.tools = [...rb.tools, ...value];
+          } else if (key === 'options' && value && typeof value === 'object' && rb.options) {
+            // extra.options (num_ctx) adds to the sampling options set above instead of replacing them.
+            rb.options = { ...rb.options, ...(value as object) };
           } else {
             (rb as unknown as Record<string, unknown>)[key] = value;
           }

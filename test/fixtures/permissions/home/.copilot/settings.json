@@ -1,0 +1,6 @@
+{
+  "theme": "auto",
+  "defaultMode": "autopilot",
+  "defaultPermissionMode": "manual",
+  "allowedUrls": ["https://www.integrations.at"]
+}

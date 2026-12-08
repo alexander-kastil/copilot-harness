@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "skills": {
+    "ai-avatar-video": {
+      "source": "qu-skills/superpowers",
+      "sourceType": "github",
+      "skillPath": "tools/video/ai-avatar-video/SKILL.md",
+      "computedHash": "0d46b67bd8eccdaf272e3f5180597a23a33b7db5b6e045499b113b72abf995c7",
+      "installMode": "copy"
+    }
+  }
+}

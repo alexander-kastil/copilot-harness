@@ -3,7 +3,7 @@ import * as vscode from 'vscode';
 import { getGitDiff } from './git-utils';
 import { logger } from '../logger';
 import { buildCommitPrompt } from '../../shared/ai-commit';
-import { runCommitModel } from './run-model';
+import { runCommitModel, showCommitError } from './run-model';
 
 let commitGenerationAbortController: AbortController | undefined;
 
@@ -154,7 +154,7 @@ async function performCommitMsgGeneration(secrets: vscode.SecretStorage, gitDiff
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     logger.error('commit.error', { error: errorMessage });
-    vscode.window.showErrorMessage(`Failed to generate commit message: ${errorMessage}`);
+    showCommitError('Failed to generate commit message: ', error);
   } finally {
     vscode.commands.executeCommand('setContext', 'copilotHarness.byok.isGeneratingCommit', false);
   }

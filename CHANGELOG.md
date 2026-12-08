@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-08
+
+### Fixed
+
+- Sideload copilot-harness from source: I added the commit model wizard and the error button, and both work in a real VS Code
+
+### Added
+
+- Local models: Copilot Chat can use local models with no API key, and a Set Up a Local Model wizard sets one up, with a Local models section in the README.
+- Sync instructions: a page that keeps copilot-instructions.md, AGENTS.md and CLAUDE.md (or the user-level files in Global) aligned from a source you pick, with compare, a confirm card and a backup before every overwrite.
+- Scaffold Repo Harness: a command and a form on the Sync instructions page that create a starter copilot-instructions.md, AGENTS.md, instructions files per area and a hooks file, only where missing.
+- Usage history: a page with the AI credits per day, month and project over 30 days, 90 days or 12 months, and the cheapest of pay as you go, Copilot Pro, Pro+ and Max for the same months.
+- MCP servers: a page with the servers of `.vscode/mcp.json`, the VS Code user `mcp.json` and the Copilot CLI config, an On/Off switch for each CLI server (`disabledMcpServers` in `~/.copilot/settings.json`), Add, and Copy between the files with the shape converted.
+- Permissions: a page that edits the Copilot CLI's permission mode, agent mode, trusted folders, allowed and denied URLs and approved tools per folder, and VS Code's `chat.tools.*` auto-approve settings, each change behind a confirm card.
+- Fix harness: a page that finds old `.chatmode.md` files, files in the wrong folder, a hook file at `.github/hooks.json` and frontmatter that does not parse in every repository of the nav, and repairs them after a confirm card, with the originals copied to the extension's storage first.
+- Share: a page that exports skills, agents, prompts, instructions, hooks and MCP servers as one zip bundle, with a secrets check, and imports a bundle into a repository, `~/.copilot` or the VS Code user folder, with a plan of every file and a backup before a replace.
+- Worktrees: a page with the git worktrees of a repository, the Copilot sessions that ran in each, a Stale tag, Remove and Prune.
+- Sideload copilot-harness from source: The commit message path works end to end, and 0.3.3 is installed in your stable VS Code
+- Sideload copilot-harness from source: Version 0.3.5 is installed in your stable VS Code, and both a DeepSeek chat request and commit
+
+
+
 ## [0.3.0] - 2026-11-04
 
 ### Added

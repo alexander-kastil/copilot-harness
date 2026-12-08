@@ -13,6 +13,7 @@ import { getMarkets, onMarkets } from './market-data';
 import { currentMarket, showMarket, SOURCE_ICONS, sourceTip } from './markets';
 import { aiGroup, openSession } from './session-ui';
 import { showElement } from './element-page';
+import { toolPages } from './nav-tools';
 import { entryOf } from './harness-data';
 
 export interface Nav {
@@ -474,6 +475,21 @@ export function createNav(host: HTMLElement, overview: Overview): Nav {
     }
   }
 
+  // The pages that register themselves with registerToolPage (nav-tools.ts): one row each.
+  function renderToolPages(list: HTMLElement, q: string): void {
+    const page = currentPage();
+    for (const t of toolPages()) {
+      if (q && !t.label.toLowerCase().includes(q)) continue;
+      list.append(
+        treeItem(
+          el('div', { className: `section-head${page === t.id ? ' selected' : ''}`, title: t.tip, onclick: () => showPage(t.id) }, el('span', { className: 'twistie' }, icon(t.glyph)), el('span', { className: 'label' }, t.label)),
+          `s|tool|${t.id}`,
+          1
+        )
+      );
+    }
+  }
+
   function buildList(q: string): { list: HTMLElement; repos: NavRepo[]; globalGroups: NavGroup[] } {
     const list = el('div', { className: 'list', onscroll: hideHover });
     const globalGroups = state?.global ?? [];
@@ -490,6 +506,7 @@ export function createNav(host: HTMLElement, overview: Overview): Nav {
       const block = el('div', { className: 'scope-block' });
       renderGroups(block, 'global', globalGroups, q, false);
       renderMarkets(block, q);
+      renderToolPages(block, q);
       list.append(block);
     }
     const repos = sortedRepos(q);
@@ -625,6 +642,12 @@ export function createNav(host: HTMLElement, overview: Overview): Nav {
     wasMarket = id === 'marketplaces' || id === 'marketplace';
   });
   let wasMarket = false;
+  let wasToolPage = false;
+  onPage((id) => {
+    const now = toolPages().some((t) => t.id === id);
+    if (now || wasToolPage) render();
+    wasToolPage = now;
+  });
   onMarkets(() => render());
 
   render();

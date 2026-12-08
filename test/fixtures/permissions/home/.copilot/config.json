@@ -1,0 +1,6 @@
+// User settings belong in settings.json.
+// This file is managed automatically.
+{
+  "trustedFolders": ["D:\\git-classes\\github-copilot"],
+  "lastLoggedInUser": { "login": "someone" }
+}

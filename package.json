@@ -2,7 +2,7 @@
   "name": "copilot-harness",
   "displayName": "Copilot Harness",
   "description": "See what your GitHub Copilot harness holds and what your sessions cost, and use your own models in Copilot Chat.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "publisher": "integrations-at",
   "license": "SEE LICENSE IN LICENSE",
   "icon": "media/icon.png",
@@ -49,8 +49,23 @@
         "title": "Copilot Harness: Open"
       },
       {
+        "command": "copilotHarness.scaffoldRepoHarness",
+        "title": "Scaffold Repo Harness...",
+        "category": "Copilot Harness"
+      },
+      {
         "command": "copilotHarness.byok.manage",
         "title": "Manage BYOK Models",
+        "category": "Copilot Harness"
+      },
+      {
+        "command": "copilotHarness.byok.setupLocalModel",
+        "title": "Set Up a Local Model",
+        "category": "Copilot Harness"
+      },
+      {
+        "command": "copilotHarness.byok.configureCommitModel",
+        "title": "Configure Commit Message Model",
         "category": "Copilot Harness"
       },
       {
@@ -92,6 +107,15 @@
             "error"
           ],
           "description": "Debug log level. Logs are JSON lines in the byok-logs folder of the extension's global storage. Default is 'off'."
+        },
+        "copilotHarness.byok.providerKeys": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "scope": "application",
+          "description": "API keys by provider id, for example { \"deepseek\": \"sk-...\" }. A key is moved into secret storage the first time its provider is used."
         },
         "copilotHarness.byok.baseUrl": {
           "type": "string",

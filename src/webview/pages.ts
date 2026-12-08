@@ -1,6 +1,6 @@
 // The pages of the panel's main column. One page shows at a time; the left nav and the overview
 // tiles switch between them. Extend PageId only by adding members.
-export type PageId = 'overview' | 'payg' | 'providers' | 'sessions' | 'session' | 'kind' | 'element' | 'hunt' | 'marketplaces' | 'marketplace';
+export type PageId = 'overview' | 'payg' | 'providers' | 'sessions' | 'session' | 'kind' | 'element' | 'hunt' | 'marketplaces' | 'marketplace' | 'usage-history' | 'worktrees' | 'mcp-servers' | 'permissions' | 'instruction-sync' | 'fix-harness' | 'share';
 
 const pages = new Map<PageId, HTMLElement>();
 const listeners = new Set<(id: PageId) => void>();

@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { API_MODES, isProviderRow, listProviders, parseHeadersJson, type ProviderSummary } from '../../shared/byok-models';
+import { API_MODES, isLocalBaseUrl, isProviderRow, listProviders, parseHeadersJson, type ProviderSummary } from '../../shared/byok-models';
 import type { HFApiMode, HFModelItem } from '../../shared/byok-types';
 import { MultiStepInput, type InputStep } from './multi-step-input';
 import { askPassword, checkKey, confirm, headerNames, keyHint, notify, type MenuContext, type ValueItem } from './prompts';
@@ -97,7 +97,7 @@ export async function addProvider(ctx: MenuContext): Promise<void> {
         prompt: 'API key (optional, checked against the provider model list). Leave empty to skip.',
       })
     ).trim();
-    if (!draft.key) return undefined;
+    if (!draft.key && !isLocalBaseUrl(draft.baseUrl)) return undefined;
     const headers = parseHeadersJson(draft.headers);
     const result = await checkKey(draft.baseUrl, draft.apiMode, headers.ok ? headers.value : undefined, draft.key);
     if (result.ok) return undefined;

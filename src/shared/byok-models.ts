@@ -87,7 +87,20 @@ export function providerSecretName(ownedBy: string): string {
   return `${GENERIC_KEY_SECRET}.${ownedBy.trim().toLowerCase()}`;
 }
 
-export function sameModel(a: { id: string; configId?: string }, b: { id: string; configId?: string }): boolean {
+/** True when the base URL points at this machine (localhost, 127.x, ::1, 0.0.0.0), where a server such as LM Studio needs no key. */
+export function isLocalBaseUrl(baseUrl: string | undefined): boolean {
+  if (!baseUrl) return false;
+  let host: string;
+  try {
+    host = new URL(baseUrl.trim()).hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+  if (host.startsWith('[') && host.endsWith(']')) host = host.slice(1, -1);
+  return host === 'localhost' || host === '::1' || host === '0.0.0.0' || /^127(\.\d{1,3}){3}$/.test(host);
+}
+
+export function sameModel(a:{ id: string; configId?: string }, b: { id: string; configId?: string }): boolean {
   return a.id === b.id && (a.configId || '') === (b.configId || '');
 }
 
@@ -353,6 +366,8 @@ export interface NewModelOptions {
   maxTokens: number;
   vision: boolean;
   displayName?: string;
+  /** Ollama native mode only: sent as options.num_ctx, because the server default (4096 on an 8 GB GPU) is too small for agent mode. */
+  numCtx?: number;
 }
 
 /** The models list after adding ids to a provider; the provider's placeholder row goes away. */
@@ -381,6 +396,7 @@ export function addModelsTo(
       max_tokens: opts.maxTokens,
       vision: opts.vision,
       ...(opts.displayName?.trim() && ids.length === 1 ? { displayName: opts.displayName.trim() } : {}),
+      ...(opts.numCtx && provider.apiMode === 'ollama' ? { extra: { options: { num_ctx: opts.numCtx } } } : {}),
     });
     added.push(id);
   }

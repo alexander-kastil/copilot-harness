@@ -3,6 +3,7 @@ import { formatModelId, isProviderRow, listProviders, type ProviderSummary } fro
 import type { HFModelItem } from '../../shared/byok-types';
 import { editModel, addModels, removeModel } from './models';
 import type { MenuContext } from './prompts';
+import { setupLocalModel } from './local-wizard';
 import { addProvider, editProvider, removeProvider, removeProviderKey, setProviderKey } from './providers';
 import { editGlobalSettings } from './settings';
 import { exportToFile, importFromFile, importFromOai } from './transfer';
@@ -69,7 +70,8 @@ async function buildItems(ctx: MenuContext, changed: boolean): Promise<RootItem[
   items.push({ label: 'Actions', kind: vscode.QuickPickItemKind.Separator });
   items.push(
     action('$(add) Add provider', 'ID, base URL, API mode, headers, key', addProvider),
-    action('$(add) Add model', 'From the live model list of a provider', (c) => addModels(c)),
+    action('$(server-environment) Set up a local model', 'LM Studio, Ollama or another local server, no API key', setupLocalModel),
+    action('$(add) Add model','From the live model list of a provider', (c) => addModels(c)),
     action('$(settings-gear) Global settings', 'Base URL, generic key, retry, delay, commit messages, logging', editGlobalSettings),
     action('$(cloud-download) Import from OAI Compatible', 'Reads oaicopilot.models and oaicopilot.baseUrl', importFromOai),
     action('$(folder-opened) Import from file', 'A file written by Export to file', importFromFile),

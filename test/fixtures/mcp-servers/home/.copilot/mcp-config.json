@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "microsoft-learn": { "type": "http", "url": "https://learn.microsoft.com/api/mcp", "tools": ["*"] },
+    "chrome-devtools": { "type": "local", "command": "npx", "args": ["-y", "chrome-devtools-mcp@latest"], "env": { "TOKEN": "secret-value" }, "tools": ["*"] }
+  }
+}

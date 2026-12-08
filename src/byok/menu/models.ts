@@ -36,7 +36,14 @@ function positiveInt(min: number, max: number) {
   };
 }
 
-export async function addModels(ctx: MenuContext, presetProvider?: string): Promise<void> {
+/** Local setup passes its own defaults; sendContext also sends the chosen context to Ollama as num_ctx. */
+export interface AddModelsLocal {
+  contextLength: string;
+  maxTokens: string;
+  sendContext: boolean;
+}
+
+export async function addModels(ctx: MenuContext, presetProvider?: string, local?: AddModelsLocal): Promise<void> {
   const providers = listProviders(ctx.store.models(), ctx.store.globalBaseUrl());
   if (providers.length === 0) {
     notify('Add a provider first.');
@@ -46,8 +53,8 @@ export async function addModels(ctx: MenuContext, presetProvider?: string): Prom
     provider: presetProvider ? providers.find((p) => p.id.toLowerCase() === presetProvider.toLowerCase()) : undefined,
     ids: [],
     manual: false,
-    contextLength: '128000',
-    maxTokens: '4096',
+    contextLength: local?.contextLength ?? '128000',
+    maxTokens: local?.maxTokens ?? '4096',
     vision: false,
     displayName: '',
   };
@@ -191,6 +198,7 @@ export async function addModels(ctx: MenuContext, presetProvider?: string): Prom
     maxTokens: Number(draft.maxTokens),
     vision: draft.vision,
     displayName: draft.displayName,
+    ...(local?.sendContext ? { numCtx: Number(draft.contextLength) } : {}),
   });
   const tail = skipped.length ? ` Already present: ${skipped.join(', ')}.` : '';
   notify(`${added.length} model(s) added to ${provider.id}.${tail}`);

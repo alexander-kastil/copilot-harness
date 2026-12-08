@@ -4,9 +4,12 @@ import { abortCommitGeneration, generateCommitMsg } from './commit/commit-messag
 import { migrateAiCommit } from './commit/migrate-ai-commit';
 import { generatePrMessage } from './commit/pr-message-generator';
 import { logger } from './logger';
+import { CONFIGURE_COMMIT_MODEL_COMMAND, configureCommitModel } from './menu/commit-wizard';
 import { showRootMenu } from './menu/root';
+import { setupLocalModel } from './menu/local-wizard';
 import { ByokStore } from './menu/store';
 import { ByokChatModelProvider } from './provider';
+import { adoptAllSettingKeys } from './provider-keys';
 import { initStatusBar } from './status-bar';
 import { TokenizerManager } from './tokenizer/tokenizer-manager';
 
@@ -20,12 +23,16 @@ export function registerByok(context: vscode.ExtensionContext): void {
   const statusItem = initStatusBar(context);
   const provider = new ByokChatModelProvider(context.secrets, statusItem);
   const store = new ByokStore(context.secrets, () => provider.refreshModels());
-  void migrateAiCommit(context);
+  void adoptAllSettingKeys(context.secrets)
+    .catch((error) => logger.error('providerKeys.adoptError', { error: String(error) }))
+    .then(() => migrateAiCommit(context));
 
   context.subscriptions.push(
     provider,
     vscode.lm.registerLanguageModelChatProvider(VENDOR, provider),
     vscode.commands.registerCommand('copilotHarness.byok.manage', () => showRootMenu({ store })),
+    vscode.commands.registerCommand('copilotHarness.byok.setupLocalModel', () => setupLocalModel({ store })),
+    vscode.commands.registerCommand(CONFIGURE_COMMIT_MODEL_COMMAND, () => configureCommitModel(store)),
     vscode.commands.registerCommand('copilotHarness.byok.generateGitCommitMessage', (scm) =>
       generateCommitMsg(context.secrets, scm),
     ),

@@ -6,7 +6,7 @@ import * as vscode from 'vscode';
 import { buildPrPrompt, parsePrMessage } from '../../shared/ai-commit';
 import { logger } from '../logger';
 import { getBranchContext } from './git-utils';
-import { runCommitModel } from './run-model';
+import { runCommitModel, showCommitError } from './run-model';
 
 async function pickRepository(scm?: vscode.SourceControl): Promise<string> {
   const git = vscode.extensions.getExtension('vscode.git')?.exports?.getAPI(1);
@@ -58,6 +58,6 @@ export async function generatePrMessage(secrets: vscode.SecretStorage, scm?: vsc
     const message = error instanceof Error ? error.message : String(error);
     if (message === 'cancelled' || /abort/i.test(message)) return;
     logger.error('pr.error', { error: message });
-    vscode.window.showErrorMessage(`Failed to generate pull request message: ${message}`);
+    showCommitError('Failed to generate pull request message: ', error);
   }
 }

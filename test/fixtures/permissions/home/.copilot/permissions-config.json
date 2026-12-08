@@ -1,0 +1,11 @@
+{
+  "locations": {
+    "D:\\git-projects\\demo": {
+      "tool_approvals": [
+        { "kind": "write" },
+        { "kind": "commands", "commandIdentifiers": ["git:*"] },
+        { "kind": "mcp", "serverName": "chrome-devtools", "toolName": null }
+      ]
+    }
+  }
+}

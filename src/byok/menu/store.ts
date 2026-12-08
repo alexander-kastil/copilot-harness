@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { GENERIC_KEY_SECRET, normalizeUserModels, providerSecretName } from '../../shared/byok-models';
 import type { HFModelItem } from '../../shared/byok-types';
+import { adoptSettingKey } from '../provider-keys';
 
 const MODELS = 'copilotHarness.byok.models';
 const BASE_URL = 'copilotHarness.byok.baseUrl';
@@ -34,7 +35,7 @@ export class ByokStore {
   }
 
   async providerKey(provider: string): Promise<string | undefined> {
-    return this.secrets.get(providerSecretName(provider));
+    return (await this.secrets.get(providerSecretName(provider))) ?? (await adoptSettingKey(this.secrets, provider));
   }
 
   async genericKey(): Promise<string | undefined> {

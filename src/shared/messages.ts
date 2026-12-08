@@ -17,7 +17,15 @@ export type ToWebview =
   | import('./hunt').HuntToWebview
   | import('./markets').MarketsToWebview
   | import('./sessions').SessionsToWebview
-  | import('./skills').SkillsToWebview;
+  | import('./skills').SkillsToWebview
+  | import('./mcp-servers').McpServersToWebview
+  | import('./permissions').PermissionsToWebview
+  | import('./usage-history').UsageHistoryToWebview
+  | import('./worktrees').WorktreesToWebview
+  | import('./instruction-sync').InstructionSyncToWebview
+  | import('./scaffold-repo').ScaffoldToWebview
+  | import('./fix-harness').FixHarnessToWebview
+  | import('./share').ShareToWebview;
 
 /** Webview to host. */
 export type ToHost =
@@ -34,4 +42,12 @@ export type ToHost =
   | import('./hunt').HuntToHost
   | import('./markets').MarketsToHost
   | import('./sessions').SessionsToHost
-  | import('./skills').SkillsToHost;
+  | import('./skills').SkillsToHost
+  | import('./mcp-servers').McpServersToHost
+  | import('./permissions').PermissionsToHost
+  | import('./usage-history').UsageHistoryToHost
+  | import('./worktrees').WorktreesToHost
+  | import('./instruction-sync').InstructionSyncToHost
+  | import('./scaffold-repo').ScaffoldToHost
+  | import('./fix-harness').FixHarnessToHost
+  | import('./share').ShareToHost;

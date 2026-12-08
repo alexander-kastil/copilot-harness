@@ -15,6 +15,14 @@ import { registerPointers } from './pointers-host';
 import { registerHunt } from './hunt-host';
 import { registerMarkets } from './markets-host';
 import { registerSkills } from './skills-host';
+import { registerMcpServers } from './mcp-servers-host';
+import { registerPermissions } from './permissions-host';
+import { registerUsageHistory } from './usage-history-host';
+import { registerWorktrees } from './worktrees-host';
+import { registerInstructionSync } from './instruction-sync-host';
+import { registerScaffoldRepo } from './scaffold-repo-host';
+import { registerFixHarness } from './fix-harness-host';
+import { registerShare } from './share-host';
 
 export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(vscode.commands.registerCommand('copilotHarness.open', () => HarnessPanel.show(context)));
@@ -35,6 +43,14 @@ export function activate(context: vscode.ExtensionContext): void {
   registerHunt(context);
   registerMarkets(context);
   registerSkills(context);
+  registerMcpServers(context);
+  registerPermissions(context);
+  registerUsageHistory(context, sessions);
+  registerWorktrees(context, sessions);
+  registerInstructionSync(context);
+  registerScaffoldRepo(context);
+  registerFixHarness(context);
+  registerShare(context);
   sessions.start();
 
   const status = vscode.window.createStatusBarItem('copilotHarness.status', vscode.StatusBarAlignment.Left, 0);

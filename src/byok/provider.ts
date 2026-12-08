@@ -10,6 +10,8 @@ import {
 } from 'vscode';
 
 import type { HFModelItem } from '../shared/byok-types';
+import { isLocalBaseUrl } from '../shared/byok-models';
+import { adoptSettingKey } from './provider-keys';
 
 import type { OllamaRequestBody } from './ollama/ollama-types';
 
@@ -144,8 +146,10 @@ export class ByokChatModelProvider implements LanguageModelChatProvider {
 
       const provider = um?.owned_by;
       const useGenericKey = !um?.baseUrl;
-      const modelApiKey = await this.ensureApiKey(useGenericKey, provider);
-      if (!modelApiKey) {
+      // A local server (LM Studio) works without a key: no prompt, and no Authorization header when none is stored.
+      const local = isLocalBaseUrl(baseUrl);
+      const modelApiKey = await this.ensureApiKey(useGenericKey, provider, local);
+      if (modelApiKey === undefined || (!modelApiKey && !local)) {
         logger.warn('apiKey.missing', {
           provider: provider ?? '',
           useGenericKey,
@@ -463,14 +467,14 @@ export class ByokChatModelProvider implements LanguageModelChatProvider {
     }
   }
 
-  private async ensureApiKey(useGenericKey: boolean, provider?: string): Promise<string | undefined> {
+  private async ensureApiKey(useGenericKey: boolean, provider?: string, local = false): Promise<string | undefined> {
     let apiKey: string | undefined;
     if (provider && provider.trim() !== '') {
       const normalizedProvider = provider.trim().toLowerCase();
       const providerKey = `copilotHarness.byok.apiKey.${normalizedProvider}`;
-      apiKey = await this.secrets.get(providerKey);
+      apiKey = (await this.secrets.get(providerKey)) ?? (await adoptSettingKey(this.secrets, normalizedProvider));
 
-      if (!apiKey && !useGenericKey) {
+      if (!apiKey && !useGenericKey && !local) {
         const entered = await vscode.window.showInputBox({
           title: `Copilot Harness API Key for ${normalizedProvider}`,
           prompt: `Enter your Copilot Harness API key for ${normalizedProvider}`,
@@ -486,6 +490,10 @@ export class ByokChatModelProvider implements LanguageModelChatProvider {
 
     if (!apiKey) {
       apiKey = await this.secrets.get('copilotHarness.byok.apiKey');
+    }
+
+    if (!apiKey && local) {
+      return '';
     }
 
     if (!apiKey && useGenericKey) {
