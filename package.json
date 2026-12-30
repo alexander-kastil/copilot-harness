@@ -2,7 +2,7 @@
   "name": "copilot-harness",
   "displayName": "Copilot Harness",
   "description": "See what your GitHub Copilot harness holds and what your sessions cost, and use your own models in Copilot Chat.",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "publisher": "integrations-at",
   "license": "SEE LICENSE IN LICENSE",
   "icon": "media/icon.png",
@@ -92,6 +92,12 @@
         "command": "copilotHarness.scaffoldRepoHarness",
         "title": "Scaffold Repo Harness...",
         "category": "Copilot Harness"
+      },
+      {
+        "command": "copilotHarness.importSkillFromMarketplace",
+        "title": "Import Skill from Public Marketplace...",
+        "category": "Copilot Harness",
+        "icon": "$(shield)"
       },
       {
         "command": "copilotHarness.byok.manage",

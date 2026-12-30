@@ -25,6 +25,7 @@ import { registerFixHarness } from './fix-harness-host';
 import { registerShare } from './share-host';
 import { registerTerminals } from './terminals';
 import { registerQuotaStatus } from './quota-status';
+import { registerMarketplaceSkillImport } from './skill-marketplace-command';
 
 export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(vscode.commands.registerCommand('copilotHarness.open', () => HarnessPanel.show(context)));
@@ -55,6 +56,7 @@ export function activate(context: vscode.ExtensionContext): void {
   registerShare(context);
   registerTerminals(context);
   registerQuotaStatus(context, sessions);
+  registerMarketplaceSkillImport(context);
   sessions.start();
 
   const status = vscode.window.createStatusBarItem('copilotHarness.status', vscode.StatusBarAlignment.Left, 0);
