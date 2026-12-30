@@ -7,6 +7,7 @@ import { HarnessPanel } from './panel';
 import { planRename, readMarkets } from './readers/markets';
 import { currentEnv } from './readers/paths';
 import type { MarketHealth, MarketOp } from './shared/markets';
+import { openTerminal } from './terminals';
 
 const NAME = /^[\w.-]+$/;
 // A source is typed by the owner but goes into a shell line: no character a shell reads as syntax.
@@ -81,8 +82,7 @@ export function registerMarkets(context: vscode.ExtensionContext): void {
     if (plan.error) return result(false, plan.error);
     // The files first, as Claude Harness does; the terminal commands finish the rename, so the owner watches them.
     for (const e of plan.edits) fs.writeFileSync(e.file, e.after, 'utf8');
-    const terminal = vscode.window.createTerminal({ name: `Rename ${op.market}` });
-    terminal.show();
+    const terminal = openTerminal({ name: `Rename ${op.market}` });
     for (const line of plan.commands) terminal.sendText(line);
     result(true, `Renamed ${op.market} to ${op.to}: ${plan.files.length} ${plan.files.length === 1 ? 'file' : 'files'} written, the commands run in the terminal.`);
     post();

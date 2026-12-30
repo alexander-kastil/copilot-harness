@@ -11,6 +11,7 @@ import { currentEnv } from './readers/paths';
 import { skillUsage } from './readers/session-view';
 import type { SessionService } from './session-service';
 import { KINDS } from './shared/customizations';
+import { copilotCommand, openTerminal } from './terminals';
 
 const SHELL_UNSAFE = /["`$%\r\n]/;
 
@@ -59,9 +60,7 @@ export function registerElements(context: vscode.ExtensionContext, sessions: Ses
   };
 
   const run = (title: string, cwd: string | undefined, line: string): void => {
-    const terminal = vscode.window.createTerminal({ name: title, cwd });
-    terminal.show();
-    terminal.sendText(line);
+    openTerminal({ name: title, cwd }).sendText(line);
   };
 
   context.subscriptions.push(
@@ -105,15 +104,15 @@ export function registerElements(context: vscode.ExtensionContext, sessions: Ses
               void vscode.window.showWarningMessage('This name or path holds a character that cannot be passed to the terminal safely.');
               return;
             }
-            run(`Edit ${m.name}`, cwd, `copilot -i "${editPrompt(KINDS[m.kind].label.toLowerCase(), m.name, m.file)}"`);
+            run(`Edit ${m.name}`, cwd, copilotCommand(`-i "${editPrompt(KINDS[m.kind].label.toLowerCase(), m.name, m.file)}"`));
             return;
           }
           const line = tryCommand(m.kind, m.name);
-          if (line) run(`Try ${m.name}`, cwd, line);
+          if (line) run(`Try ${m.name}`, cwd, line.startsWith('copilot ') ? copilotCommand(line.slice('copilot '.length)) : line);
           break;
         }
         case 'repoAi':
-          if (fs.existsSync(m.path)) run(`Copilot in ${m.path.split(/[\\/]/).pop()}`, m.path, 'copilot');
+          if (fs.existsSync(m.path)) run(`Copilot in ${m.path.split(/[\\/]/).pop()}`, m.path, copilotCommand());
           break;
       }
     })

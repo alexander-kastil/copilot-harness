@@ -10,6 +10,7 @@ import { analyzePrompt, modelsSeen, sessionDetail, sessionFiles, sessionListRows
 import type { SessionService } from './session-service';
 import type { SessionAiAction, SessionsState } from './shared/sessions';
 import { sessionLabel } from './shared/sessions';
+import { copilotCommand, openTerminal } from './terminals';
 
 const SKIP_KEY = 'copilotHarness.sessionAiSkipConfirm';
 
@@ -53,14 +54,13 @@ export function registerSessions(context: vscode.ExtensionContext, sessions: Ses
     const folder = folderOf(detail.workspacePath);
     const cwd = folder && fs.existsSync(folder) ? folder : vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
     const pick = model && /^[\w.:/-]+$/.test(model) ? ` --model ${model}` : '';
-    const terminal = vscode.window.createTerminal({ name: action === 'analyze' ? `Analyze ${id.slice(0, 8)}` : `Continue ${id.slice(0, 8)}`, cwd });
-    terminal.show();
+    const terminal = openTerminal({ name: action === 'analyze' ? `Analyze ${id.slice(0, 8)}` : `Continue ${id.slice(0, 8)}`, cwd });
     if (action === 'continue') {
-      terminal.sendText(`copilot --resume=${id}${pick}`);
+      terminal.sendText(copilotCommand(`--resume=${id}${pick}`));
       return;
     }
     const files = sessionFiles(all, id).map((f) => f.file);
-    terminal.sendText(`copilot${pick} -i "${analyzePrompt(id, sessionLabel(detail), files)}"`);
+    terminal.sendText(copilotCommand(`${pick.trim()} -i "${analyzePrompt(id, sessionLabel(detail), files)}"`.trim()));
   };
 
   context.subscriptions.push(

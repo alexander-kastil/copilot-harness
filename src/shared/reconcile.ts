@@ -21,6 +21,10 @@ export interface QuotaReading {
   source: 'github' | 'manual';
   /** Quota size, when the source gives one. */
   entitlement?: number;
+  /** Remaining grant percentage (0..100), when reported by GitHub. */
+  percentRemaining?: number;
+  /** Paid overage requests/credits beyond the included allowance, when reported by GitHub. */
+  overage?: number;
   /** ISO 8601 time the reading was taken. */
   readAt?: string;
 }
@@ -250,9 +254,11 @@ export function parseQuotaResponse(body: unknown): { reading: QuotaReading; rese
   if (!q || q.unlimited) return undefined;
   const ent = typeof q.entitlement === 'string' ? parseFloat(q.entitlement) : q.entitlement;
   if (ent === undefined || !Number.isFinite(ent) || typeof q.percent_remaining !== 'number') return undefined;
-  const used = (ent * (100 - q.percent_remaining)) / 100 + (q.overage_count ?? 0);
+  const overage = typeof q.overage_count === 'number' && Number.isFinite(q.overage_count) ? q.overage_count : 0;
+  const percentRemaining = Math.min(100, Math.max(0, q.percent_remaining));
+  const used = (ent * (100 - q.percent_remaining)) / 100 + overage;
   return {
-    reading: { used, source: 'github', entitlement: ent, readAt: new Date().toISOString() },
+    reading: { used, source: 'github', entitlement: ent, percentRemaining, overage, readAt: new Date().toISOString() },
     resetDate: q.reset_date ?? b?.quota_reset_date,
   };
 }

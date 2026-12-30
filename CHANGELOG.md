@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-30
+
+### Added
+
+- Editor-area Copilot CLI terminals: **New Copilot Terminal** (`Ctrl+Alt+F1`, plus a Copilot mark button in the editor title bar) and **Open Copilot Here** open Copilot CLI in the editor area beside open files by default, configurable under `copilotHarness.terminal.*` (`location`, `openToSide`, `command`, `args`). Existing terminal actions (Edit, Try it, Analyze, Continue, Rename, Skills) follow the same settings.
+- **Move Terminal to Editor Area:** moves an already-running terminal from the bottom panel into the editor area beside open files, available from the Command Palette and by right-clicking a panel terminal tab.
+- **Add to Copilot Context:** Explorer context menu action to insert `@path` mentions into the active terminal.
+- **Open Copilot Harness (`Ctrl+Alt+C`):** keyboard shortcut for the left status bar opener (non-conflicting with Claude Harness's `Ctrl+Alt+A` and Antigravity Harness's `Ctrl+Alt+G`).
+- **Remaining grant status bar indicator:** shows your remaining monthly Copilot premium grant (`mo <N>%`) on the right of the status bar, with an SVG bullet-bar hover card (remaining grant fill, warn/critical thresholds, billing-month time-remaining tick, and `dd:hh:mm` reset countdown) and configurable `copilotHarness.quota.*` settings.
+
 ## [0.4.0] - 2026-12-08
 
 ### Fixed

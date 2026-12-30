@@ -2,7 +2,7 @@
   "name": "copilot-harness",
   "displayName": "Copilot Harness",
   "description": "See what your GitHub Copilot harness holds and what your sessions cost, and use your own models in Copilot Chat.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "publisher": "integrations-at",
   "license": "SEE LICENSE IN LICENSE",
   "icon": "media/icon.png",
@@ -43,10 +43,50 @@
     "onLanguageModelChatProvider:copilotharness"
   ],
   "contributes": {
+    "configurationDefaults": {
+      "terminal.integrated.commandsToSkipShell": [
+        "copilotHarness.newCopilotTerminal",
+        "copilotHarness.openCopilotHere",
+        "copilotHarness.moveTerminalToEditor",
+        "copilotHarness.open"
+      ]
+    },
     "commands": [
       {
         "command": "copilotHarness.open",
         "title": "Copilot Harness: Open"
+      },
+      {
+        "command": "copilotHarness.newCopilotTerminal",
+        "title": "New Copilot Terminal",
+        "category": "Copilot Harness",
+        "icon": {
+          "light": "media/copilot-mark-light.svg",
+          "dark": "media/copilot-mark-dark.svg"
+        }
+      },
+      {
+        "command": "copilotHarness.openCopilotHere",
+        "title": "Open Copilot Here",
+        "category": "Copilot Harness",
+        "icon": {
+          "light": "media/copilot-mark-light.svg",
+          "dark": "media/copilot-mark-dark.svg"
+        }
+      },
+      {
+        "command": "copilotHarness.moveTerminalToEditor",
+        "title": "Move Terminal to Editor Area",
+        "category": "Copilot Harness",
+        "icon": "$(split-horizontal)"
+      },
+      {
+        "command": "copilotHarness.addToCopilotContext",
+        "title": "Add to Copilot Context",
+        "icon": {
+          "light": "media/copilot-mark-light.svg",
+          "dark": "media/copilot-mark-dark.svg"
+        }
       },
       {
         "command": "copilotHarness.scaffoldRepoHarness",
@@ -90,6 +130,67 @@
     "configuration": {
       "title": "Copilot Harness",
       "properties": {
+        "copilotHarness.terminal.location": {
+          "type": "string",
+          "enum": [
+            "editor",
+            "panel"
+          ],
+          "enumDescriptions": [
+            "Open the terminals Copilot Harness starts in the editor area.",
+            "Open the terminals Copilot Harness starts in the bottom panel."
+          ],
+          "default": "editor",
+          "description": "Where the terminals Copilot Harness starts open."
+        },
+        "copilotHarness.terminal.openToSide": {
+          "type": "boolean",
+          "default": true,
+          "description": "Open a terminal beside the open files instead of in their group. Applies when the location is the editor area."
+        },
+        "copilotHarness.terminal.command": {
+          "type": "string",
+          "default": "copilot",
+          "markdownDescription": "The command that starts Copilot CLI in every terminal Copilot Harness opens, for example `copilot` or a full path. Empty means `copilot`."
+        },
+        "copilotHarness.terminal.args": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Extra arguments added right after the command when an interactive Copilot CLI session starts."
+        },
+        "copilotHarness.quota.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the Copilot remaining monthly grant item in the status bar and poll GitHub using your signed-in GitHub session. Turn off to hide it and stop polling."
+        },
+        "copilotHarness.quota.warnRemainingPercent": {
+          "type": "number",
+          "default": 25,
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Remaining grant percentage at or below which the status bar item turns to the warning color and the bar turns amber."
+        },
+        "copilotHarness.quota.criticalRemainingPercent": {
+          "type": "number",
+          "default": 10,
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Remaining grant percentage at or below which the status bar item turns to the error color and the bar turns red. Not higher than the warning share."
+        },
+        "copilotHarness.quota.activeRefreshSeconds": {
+          "type": "number",
+          "default": 120,
+          "minimum": 30,
+          "maximum": 3600,
+          "description": "Seconds between reads of the remaining grant while Copilot was used in the last 10 minutes."
+        },
+        "copilotHarness.quota.idleRefreshSeconds": {
+          "type": "number",
+          "default": 300,
+          "minimum": 30,
+          "maximum": 3600,
+          "description": "Seconds between reads of the remaining grant while Copilot is idle."
+        },
         "copilotHarness.snapshots.maxMegabytes": {
           "type": "number",
           "default": 50,
@@ -472,7 +573,36 @@
         }
       }
     },
+    "keybindings": [
+      {
+        "command": "copilotHarness.newCopilotTerminal",
+        "key": "ctrl+alt+f1"
+      },
+      {
+        "command": "copilotHarness.open",
+        "key": "ctrl+alt+c"
+      }
+    ],
     "menus": {
+      "editor/title": [
+        {
+          "command": "copilotHarness.newCopilotTerminal",
+          "group": "navigation@4"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "copilotHarness.addToCopilotContext",
+          "group": "6_copypath@97"
+        }
+      ],
+      "terminal/title/context": [
+        {
+          "command": "copilotHarness.moveTerminalToEditor",
+          "when": "!terminalInEditorArea",
+          "group": "navigation@2"
+        }
+      ],
       "scm/title": [
         {
           "command": "copilotHarness.byok.generateGitPrMessage",
@@ -502,6 +632,10 @@
         {
           "command": "copilotHarness.byok.abortGitCommitMessage",
           "when": "config.git.enabled && copilotHarness.byok.isGeneratingCommit"
+        },
+        {
+          "command": "copilotHarness.addToCopilotContext",
+          "when": "false"
         }
       ]
     },

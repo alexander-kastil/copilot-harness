@@ -7,6 +7,7 @@ import { HarnessPanel } from './panel';
 import { currentEnv } from './readers/paths';
 import { readSkillsState, skillsCommandLine } from './readers/skill-locks';
 import type { SkillsState } from './shared/skills';
+import { openTerminal } from './terminals';
 
 export function registerSkills(context: vscode.ExtensionContext): void {
   let last = '';
@@ -30,9 +31,7 @@ export function registerSkills(context: vscode.ExtensionContext): void {
         if (!lock || (m.skill !== undefined && !lock.skills.some((s) => s.name === m.skill))) return;
         const line = skillsCommandLine(m.action, lock.global, m.skill);
         if (!line) return;
-        const terminal = vscode.window.createTerminal({ name: `Skills: ${m.action}`, cwd: lock.path });
-        terminal.show();
-        terminal.sendText(line);
+        openTerminal({ name: `Skills: ${m.action}`, cwd: lock.path }).sendText(line);
       });
     })
   );
