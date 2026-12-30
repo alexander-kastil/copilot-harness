@@ -2,20 +2,55 @@
 
 ![The Copilot Harness overview page with a tile per customization kind and the last sessions](docs/images/hero.png)
 
-**See what your Copilot harness holds, what your sessions cost, and bring your own models.**
+**See what your Copilot harness holds, what your sessions cost, bring your own models, and bring your Claude Code setup along.**
 
-Copilot Harness does for the GitHub Copilot harness what [Claude Harness](https://github.com/alexander-kastil/claude-harness) does for Claude Code. It lists every Copilot customization (instructions, prompt files, agents, skills, hooks, MCP servers, plugins), globally and per repository, and reads the session data Copilot already writes: which sessions ran, in which repository, with which models, and what they cost in tokens and credits.
+Copilot Harness is a local-first VS Code extension for **GitHub Copilot** and the **Copilot CLI**, the counterpart of [Claude Harness](https://github.com/alexander-kastil/claude-harness). It lists every Copilot customization (instructions, prompt files, agents, skills, hooks, MCP servers, plugins), globally and per repository, and reads the session data Copilot already writes: which sessions ran, in which repository, with which models, and what they cost in tokens and credits. Everything runs locally on your files: no background telemetry, no proxy, and no external server.
+
+Evaluating GitHub Copilot as a **Claude Code alternative** or running both side by side? Copilot Harness connects your existing **Claude Code plugin marketplaces** live in Dual-Use mode, copies and converts plugins with SHA-256 hash tracking without touching your Claude repo, imports workspace and global Claude assets, and exports your `.github/` Copilot harness to the open **`AGENTS.md`** convention.
 
 It also adds your own models to Copilot Chat: any OpenAI-compatible, OpenAI Responses, Ollama, Anthropic or Gemini endpoint appears in the model picker, with your own key. BYOK models run on your own provider accounts and keys; Copilot Harness adds no charge.
 
 ## Quick start
 
-1. Open the Extensions view (Ctrl+Shift+X), search for **Copilot Harness**, and click **Install** — or run `code --install-extension integrations-at.copilot-harness`.
+1. Open the Extensions view (Ctrl+Shift+X), search for **Copilot Harness**, and click **Install**, or run `code --install-extension integrations-at.copilot-harness`.
 2. Click **Copilot Harness** in the status bar (`Ctrl+Alt+C`), or run **Copilot Harness: Open** from the Command Palette.
 3. Click the Copilot icon in the editor title bar (`Ctrl+Alt+F1`) to open a Copilot CLI terminal in the editor area beside your open files.
 4. Pick an item in the left nav, or a session in **Last sessions**. To add your own models, run **Manage BYOK Models**, or open the **PAYG models** tile.
+5. Coming from Claude Code? Press `F1` and run **Copilot Harness: Connect Claude Marketplace...** (Dual-Use or Convert & Sync) or **Copilot Harness: Import from Claude...**. To share a `.github/` harness across tools, run **Copilot Harness: Convert Harness to AGENTS.md**.
 
 Requires VS Code 1.119 or newer. The Copilot CLI is optional: its sessions are read from `~/.copilot` when that folder exists.
+
+## Switching from Claude Code to GitHub Copilot
+
+Moving an established coding workflow should not mean rebuilding your **Claude Code skills**, **plugins**, **marketplaces**, **rules**, **agents**, **hooks**, and **MCP servers** from scratch. Copilot Harness bridges **Claude Code** and **GitHub Copilot** locally on your machine:
+
+- **Connect Claude Marketplace (`F1` -> `Copilot Harness: Connect Claude Marketplace...`):** Pick a local Claude Code marketplace (auto-discovered from `~/.claude/plugins/known_marketplaces.json` or via folder picker) and choose one of two modes:
+  - **Dual-Use in Place:** Adds non-conflicting Copilot sidecar files (`.github/plugin/marketplace.json`, `.github/plugin/plugin.json`, `com.github.copilot/agents/*.agent.md`, `com.github.copilot/commands/*.prompt.md`, and `com.github.copilot/hooks/hooks.json`) beside your Claude files, shares `skills/*/SKILL.md` and `.mcp.json` live, and registers the directory marketplace in `~/.copilot/settings.json` (Global) or `.vscode/settings.json` `chat.pluginLocations` (Workspace). Every Claude source file stays untouched.
+  - **Convert & Sync:** Copies and converts selected plugins into `~/.copilot/installed-plugins/<marketplace>/` (Global) or `.github/plugins/` (Workspace) with deterministic SHA-256 hash tracking, leaving the source Claude marketplace repository completely untouched.
+- **Sync Claude Marketplaces (`F1` -> `Copilot Harness: Sync Claude Marketplaces`):** Incrementally refreshes all connected Dual-Use and Convert & Sync marketplaces after plugin updates and reports plugins removed from source.
+- **Import from Claude (`F1` -> `Copilot Harness: Import from Claude...`):** Analyzes open workspaces (`CLAUDE.md`, `.claude/`, `.mcp.json`, repo plugins), global config (`~/.claude`, `~/.claude.json`), and installed marketplace plugins (`~/.claude/plugins`), previews every target path, and imports selected items into GitHub Copilot's native layout without modifying any Claude files.
+- **Local-only and transparent:** Everything runs locally against files on disk. Nothing phones home, no secrets are logged, and nothing joins your agent sessions.
+
+![Mapping of Claude Code rules, skills, commands, marketplaces, MCP servers, agents, and hooks to GitHub Copilot and AGENTS.md](docs/images/claude-to-copilot.png)
+
+| Claude Code concept | How Copilot Harness handles it |
+| --- | --- |
+| `CLAUDE.md` & `.claude/rules/` | Maps to `.github/copilot-instructions.md` and `.github/instructions/*.instructions.md` (with `applyTo` preserved) or `~/.copilot/` globally |
+| `skills/*/SKILL.md` | Shared 1:1 live in Dual-Use mode, or copied and normalized into `.github/skills/` and `~/.copilot/skills/` |
+| `commands/*.md` | Converted to `.github/prompts/*.prompt.md` (`com.github.copilot/commands/` in Dual-Use plugins, or `~/.copilot/skills/` globally) |
+| `.claude-plugin/plugin.json` & marketplaces | Dual-Use via `.github/plugin/` sidecars + `~/.copilot/settings.json`, or SHA-256 hash-synced into `~/.copilot/installed-plugins/` or `.github/plugins/` |
+| `.mcp.json` / `~/.claude.json` MCP servers | Converted to `.vscode/mcp.json` (`servers` with `${input:...}` prompts) or `~/.copilot/mcp-config.json` (`mcpServers` with `type: "local"` / `"http"`) |
+| `agents/*.md` | Converted to `.github/agents/*.agent.md` or `com.github.copilot/agents/*.agent.md` with Claude tools mapped to Copilot tools (`read`, `search`, `edit`, `execute`, `web`, `agent`) |
+| Command `hooks` | Converted to Copilot `hooks.json` (`version: 1` with `sessionStart`, `preToolUse`, `postToolUse`, `agentStop`); Claude-only JS hook modules are safely skipped and reported |
+
+## Convert Harness to AGENTS.md
+
+Run **`Copilot Harness: Convert Harness to AGENTS.md`** (`F1`) to export an open workspace's `.github/` Copilot harness non-destructively into the open **`AGENTS.md`** convention for cross-tool portability:
+
+- **Root `AGENTS.md`:** Combines `.github/copilot-instructions.md`, inline multi-glob `.github/instructions/*.instructions.md` rules, a summary of `.github/agents/*.agent.md` roles, directory pointers, and an index of exported skills.
+- **Nested `<dir>/AGENTS.md`:** Scoped `.github/instructions/*.instructions.md` files whose `applyTo` targets a single existing subdirectory (such as `src/api/**`) are exported to `<dir>/AGENTS.md` and linked from root `AGENTS.md`.
+- **`.agents/skills/<slug>/SKILL.md`:** Copies `.github/skills/` folders (including scripts and references) and converts `.github/prompts/*.prompt.md` files without overwriting existing skills.
+- **Non-destructive:** Never deletes or modifies any file under `.github/`. When `AGENTS.md` already exists, asks whether to **Skip**, **Overwrite**, or **Append**, and logs every action to the output channel.
 
 ## What it reads
 
@@ -27,6 +62,8 @@ Copilot Harness reads all of it read-only. There is no proxy or server. Only num
 
 | Feature | What it does |
 | --- | --- |
+| [Switching from Claude Code](#switching-from-claude-code-to-github-copilot) | Connects Claude Code marketplaces (Dual-Use or Convert & Sync) and imports rules, skills, commands, agents, hooks, and MCP servers |
+| [Convert Harness to AGENTS.md](#convert-harness-to-agentsmd) | Exports `.github/` instructions, scoped rules, skills, prompts, and agents non-destructively to `AGENTS.md` and `.agents/skills/` |
 | [Overview](#overview) | A tile per customization kind, your last sessions, repositories and recent changes |
 | [Customizations](#customizations) | Every kind across the workspace, every VS Code profile, `~/.copilot`, `~/.claude`, `~/.agents` and plugins |
 | [Sessions](#sessions) | Chat sessions, debug logs, the trace database and Copilot CLI sessions in one list, with turns, models, tokens and credits |
@@ -241,6 +278,11 @@ Configure placement (`editor` or `panel`), side-by-side split, executable and ex
 
 - **Commit messages:** **Generate Commit Message with BYOK Model**, the wand in the Source Control title bar, writes the message with a model you marked for commit generation, in one of 14 languages and with your own prompt if you set one. It reads up to 24,000 characters of the staged diff, cut at a file boundary with the omitted files listed, and can write Gitmoji or plain messages. A progress notification has **Stop**.
 - **Pull request messages:** **Generate Pull Request Message with BYOK Model**, in the Source Control title bar and the Command Palette, writes a title and description from the branch's commits and its diff against the base branch, with the same model. The result opens as a Markdown document and is copied to the clipboard. Its prompt and base branch are settings on the Providers page.
+
+## Other extensions in the Harness family
+
+- **Antigravity Harness** (`integrations-at.antigravity-harness`, [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=integrations-at.antigravity-harness) | [GitHub](https://github.com/alexander-kastil/antigravity-harness)): Local-first harness browser, session viewer, and Claude Code bridge for Google Antigravity (`agy` CLI).
+- **Claude Harness** (`integrations-at.claude-harness`, [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=integrations-at.claude-harness) | [GitHub](https://github.com/alexander-kastil/claude-harness)): Visual harness engineering for Claude Code: inspect agents, skills, hooks, and rules per session, and export to open `AGENTS.md` conventions.
 
 ## License
 

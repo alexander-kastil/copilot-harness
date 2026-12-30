@@ -1,8 +1,8 @@
 {
   "name": "copilot-harness",
   "displayName": "Copilot Harness",
-  "description": "See what your GitHub Copilot harness holds and what your sessions cost, and use your own models in Copilot Chat.",
-  "version": "0.5.1",
+  "description": "Inspect GitHub Copilot rules, skills, agents, hooks, MCP servers, and session costs, bring your own models (BYOK), migrate or dual-use Claude Code setups, and export to AGENTS.md locally with zero telemetry.",
+  "version": "0.6.0",
   "publisher": "integrations-at",
   "license": "SEE LICENSE IN LICENSE",
   "icon": "media/icon.png",
@@ -32,10 +32,25 @@
   ],
   "keywords": [
     "copilot",
-    "github copilot",
+    "github-copilot",
+    "copilot-cli",
     "harness",
     "agents",
-    "skills"
+    "skills",
+    "agent-skills",
+    "plugins",
+    "hooks",
+    "mcp",
+    "byok",
+    "claude",
+    "claude-code",
+    "claude-code-alternative",
+    "claude-migration",
+    "claude-skills",
+    "claude-plugins",
+    "claude-marketplace",
+    "agents-md",
+    "local-first"
   ],
   "main": "./out/src/extension.js",
   "activationEvents": [
@@ -98,6 +113,30 @@
         "title": "Import Skill from Public Marketplace...",
         "category": "Copilot Harness",
         "icon": "$(shield)"
+      },
+      {
+        "command": "copilotHarness.importFromClaude",
+        "title": "Import from Claude...",
+        "category": "Copilot Harness",
+        "icon": "$(sign-in)"
+      },
+      {
+        "command": "copilotHarness.connectClaudeMarketplace",
+        "title": "Connect Claude Marketplace...",
+        "category": "Copilot Harness",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "copilotHarness.syncClaudeMarketplaces",
+        "title": "Sync Claude Marketplaces",
+        "category": "Copilot Harness",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "copilotHarness.convertToAgentsMd",
+        "title": "Convert Harness to AGENTS.md",
+        "category": "Copilot Harness",
+        "icon": "$(export)"
       },
       {
         "command": "copilotHarness.byok.manage",
